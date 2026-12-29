@@ -35,7 +35,8 @@ import sys
 import tempfile
 import zipfile
 
-FLAG_RE = re.compile(rb"HLC\{[0-9a-f]{10}\}")
+FLAG_PREFIX_B = os.environ.get("FLAG_PREFIX", "HLC").encode()
+FLAG_RE = re.compile(re.escape(FLAG_PREFIX_B) + rb"\{[0-9a-f]{10}\}")
 PT_LOAD = 1
 
 

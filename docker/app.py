@@ -8,6 +8,8 @@ artifact types in that zip (disk files, application.log,
 memdump.core, capture.pcap); this app never computes or serves a
 flag value itself.
 """
+import os
+
 from flask import Flask, render_template, send_from_directory
 
 ARTIFACT_DIR = "/opt/app/static/artifacts"
@@ -17,7 +19,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", flag_prefix=os.environ.get("FLAG_PREFIX", "HLC"))
 
 
 @app.route("/artifacts/<path:filename>")

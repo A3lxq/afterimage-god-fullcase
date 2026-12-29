@@ -16,6 +16,7 @@ PORT=2278
 HOST="ctfbuilder@127.0.0.1"
 SSH_OPTS=(-i "$KEY" -p "$PORT" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10)
 RELEASE_SECRET=$(cat ../organizer/release-secret.txt)
+FLAG_PREFIX="${FLAG_PREFIX:-HLC}"
 
 SSH() { ssh "${SSH_OPTS[@]}" "$HOST" "$@"; }
 
@@ -27,19 +28,20 @@ echo "Downloaded $(wc -c < /tmp/ai-fullcase-verify.zip) bytes."
 echo "== Running the real extraction, on the guest, against the downloaded copy =="
 scp -i "$KEY" -P "$PORT" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null \
   /tmp/ai-fullcase-verify.zip "$HOST:/tmp/"
-RESULT_JSON=$(SSH "python3 /tmp/verify_artifacts.py /tmp/ai-fullcase-verify.zip")
+RESULT_JSON=$(SSH "FLAG_PREFIX=$FLAG_PREFIX python3 /tmp/verify_artifacts.py /tmp/ai-fullcase-verify.zip")
 echo "Extracted: $RESULT_JSON"
 
 echo "== Checking the extracted flag SET against the HMAC-derived expected SET =="
-python3 - "$RELEASE_SECRET" "$RESULT_JSON" <<'PYEOF'
+python3 - "$RELEASE_SECRET" "$RESULT_JSON" "$FLAG_PREFIX" <<'PYEOF'
 import hmac, hashlib, json, sys
 
 secret = sys.argv[1]
 results = json.loads(sys.argv[2])
+flag_prefix = sys.argv[3]
 
 def flag_for(n):
     d = hmac.new(secret.encode(), f"afterimage-god-fullcase:{n}".encode(), hashlib.sha256).hexdigest()
-    return f"HLC{{{d[:10]}}}"
+    return f"{flag_prefix}{{{d[:10]}}}"
 
 expected = {flag_for(n) for n in range(1, 11)}
 got = set(results.values())
